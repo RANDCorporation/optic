@@ -1,12 +1,12 @@
 # optic (development version)
 
-## Breaking changes
+## Bug fixes
 
-* The `autoeffect` package is renamed to `causalAR`, so `optic_model()` now takes `type = "causalAR"` and `call = "causalAR"`. The old `"autoeffect"` strings are no longer accepted and error out as invalid types. Requires causalAR >= 0.3.0.
+* Removed the import of `purrr::cross()`, which is defunct in the next purrr release (@hadley, #49). CRAN's optic 1.0.1 still calls `cross()`, so its examples, tests and vignettes fail on most check flavors; this release fixes that.
 
-## Improvements
+## Internal changes
 
-* The power analysis vignette now calls the `causalAR` estimator "Causal AR" rather than "Debiased AR", in prose, model labels, and figure legends. The cached simulation results shipped in `inst/extdata` were relabelled to match.
+* Support for `type = "causalAR"` models is removed until causalAR is on CRAN, so optic no longer suggests causalAR or lists it in `Remotes`. The power analysis vignette now compares TWFE, ASCM and CSA. The causalAR integration lives on the [`causal-ar`](https://github.com/RANDCorporation/optic/tree/causal-ar) branch (#PRNUM).
 
 # [optic 1.2.8](https://github.com/RANDCorporation/optic/releases/tag/v1.2.8)
 

@@ -81,19 +81,6 @@ get_behavior <- function(model_type) {
   list(x = x, models = model)
 }
 
-# causalAR: create binary treatment indicator
-.prepare_premodel_causal_ar <- function(x, model_simulation) {
-  model <- model_simulation$models
-  car_args <- resolve_causal_ar_args(model, model_simulation$unit_var, model_simulation$time_var)
-  trt_col <- car_args$trt_name
-  if (!trt_col %in% names(x)) {
-    x[[trt_col]] <- as.numeric(x$treatment > 0)
-  } else {
-    x[[trt_col]] <- as.numeric(x[[trt_col]] > 0)
-  }
-  list(x = x, models = model)
-}
-
 # Multisynth: binarize treatment, filter NAs
 .prepare_premodel_multisynth <- function(x, model_simulation) {
   model <- model_simulation$models
@@ -146,11 +133,6 @@ get_behavior <- function(model_type) {
   x
 }
 
-# causalAR: no-op
-.recode_trt_date_causal_ar <- function(x, unit_sym) {
-  x
-}
-
 
 # =============================================================================
 # BEHAVIOR 4: prepare_model_args
@@ -166,30 +148,6 @@ get_behavior <- function(model_type) {
     }
   } else {
     args[["formula"]] <- model$model_formula
-  }
-  args
-}
-
-# causalAR: resolve car_args and map params
-.prepare_model_args_causal_ar <- function(args, model, model_simulation) {
-  car_args <- resolve_causal_ar_args(model, model_simulation$unit_var, model_simulation$time_var)
-  # Remove optic-specific args that causalAR() doesn't accept
-  args[["effect_lag"]] <- NULL
-  args[["formula"]] <- NULL
-  args[["outcome_name"]] <- NULL
-  args[["unit_name"]] <- NULL
-  args[["date_name"]] <- NULL
-  args[["trt_name"]] <- NULL
-  args[["cov_names"]] <- NULL
-  args[["x_formula"]] <- NULL
-  # Map resolved causalAR-specific args
-  args[["lags"]] <- car_args$lags
-  args[["outcome_name"]] <- car_args$outcome_name
-  args[["unit_name"]] <- car_args$unit_name
-  args[["date_name"]] <- car_args$date_name
-  args[["trt_name"]] <- car_args$trt_name
-  if (!is.null(car_args$x_formula)) {
-    args[["x_formula"]] <- car_args$x_formula
   }
   args
 }
@@ -286,49 +244,6 @@ get_behavior <- function(model_type) {
     t_stat = NA,
     p_value = p_value,
     mse = NA,
-    stringsAsFactors = FALSE
-  )
-}
-
-# causalAR: cumulative_effects at effect_lag
-.extract_results_causal_ar <- function(m, model, model_simulation) {
-  outcome <- get_behavior(model$type)$get_outcome(model)
-  car_args <- resolve_causal_ar_args(model, model_simulation$unit_var, model_simulation$time_var)
-  effect_lag <- car_args$effect_lag
-  cum_effects <- m$cumulative_effects
-
-  if (!isTRUE(m$convergence) || is.null(cum_effects)) {
-    estimate <- NA_real_
-    se <- NA_real_
-    t_stat <- NA_real_
-    p_value <- NA_real_
-  } else {
-    if (!effect_lag %in% cum_effects$lag) {
-      stop("Requested effect_lag = ", effect_lag, " not available in cumulative effects output.")
-    }
-    effect_row <- cum_effects[cum_effects$lag == effect_lag, ]
-    estimate <- effect_row$estimate
-    se <- effect_row$std.error
-    t_stat <- effect_row$statistic
-    p_value <- effect_row$p.value
-  }
-
-  variance <- se^2
-  mse <- if (!is.null(m$model)) {
-    mean(stats::residuals(m$model)^2, na.rm = TRUE)
-  } else {
-    NA_real_
-  }
-
-  data.frame(
-    outcome = outcome,
-    se_adjustment = "none",
-    estimate = estimate,
-    se = se,
-    variance = variance,
-    t_stat = t_stat,
-    p_value = p_value,
-    mse = mse,
     stringsAsFactors = FALSE
   )
 }
@@ -519,46 +434,6 @@ get_behavior <- function(model_type) {
   )
 }
 
-#' Cluster-adjusted standard errors for causalAR (NLS) models
-#'
-#' Delegates entirely to causalAR::cumulative_effects(cluster=).
-#' @param car_object Fitted causalAR object
-#' @param model optic_model object
-#' @param model_simulation Simulation configuration list
-#' @param cluster_var_name Character: column name to cluster on
-#' @param label Character: label for se_adjustment column
-#' @return One-row data.frame with SE adjustment results
-#' @noRd
-.se_adjust_cluster_causal_ar <- function(car_object, model, model_simulation,
-                                           cluster_var_name, label) {
-  car_args <- resolve_causal_ar_args(model, model_simulation$unit_var,
-                                      model_simulation$time_var)
-  effect_lag <- car_args$effect_lag
-
-  cum_effects_fn <- utils::getFromNamespace("cumulative_effects", "causalAR")
-  cum_effects <- cum_effects_fn(car_object, cluster = cluster_var_name)
-
-  if (is.null(cum_effects) || !effect_lag %in% cum_effects$lag) {
-    estimate <- NA_real_; se <- NA_real_
-    t_stat <- NA_real_; p_value <- NA_real_
-  } else {
-    effect_row <- cum_effects[cum_effects$lag == effect_lag, ]
-    estimate <- effect_row$estimate; se <- effect_row$std.error
-    t_stat <- effect_row$statistic; p_value <- effect_row$p.value
-  }
-
-  variance <- se^2
-  mse <- if (!is.null(car_object$model)) {
-    mean(stats::residuals(car_object$model)^2, na.rm = TRUE)
-  } else {
-    NA_real_
-  }
-
-  data.frame(se_adjustment = label, estimate = estimate, se = se,
-             variance = variance, t_stat = t_stat, p_value = p_value,
-             mse = mse, stringsAsFactors = FALSE)
-}
-
 #' Match columns of a new SE adjustment row to the base results columns
 #'
 #' Ensures the SE adjustment row has the same columns as the base results,
@@ -691,36 +566,6 @@ apply_se_adjustments_feols <- function(results, model, model_simulation) {
 # BEHAVIOR 6: apply_se_adjustments
 # =============================================================================
 
-# causalAR: delegates to causalAR::cumulative_effects(cluster=)
-.apply_se_adjustments_causal_ar <- function(results, m, model, model_simulation) {
-  se_adjusts <- model[["se_adjust"]]
-
-  cluster_types <- c("cluster-unit", "cluster-treat", "cluster")
-  cluster_vars <- list(
-    "cluster-unit"  = model_simulation$unit_var,
-    "cluster-treat" = model_simulation$treat_var,
-    "cluster"       = model_simulation$unit_var
-  )
-
-  for (adj_type in cluster_types) {
-    if (adj_type %in% se_adjusts) {
-      adj <- .se_adjust_cluster_causal_ar(m, model, model_simulation,
-                                            cluster_vars[[adj_type]], adj_type)
-      adj <- .match_se_columns(adj, results)
-      results <- rbind(results, adj)
-      rownames(results) <- NULL
-    }
-  }
-
-  unsupported <- intersect(se_adjusts, c("huber", "arellano"))
-  if (length(unsupported) > 0) {
-    warning("SE adjustments [", paste(unsupported, collapse = ", "),
-            "] are not supported for causalAR (nls) models and will be skipped.",
-            call. = FALSE)
-  }
-  results
-}
-
 # Reg/autoreg/did2s/eventstudy: wraps existing lm/feols SE adjustment functions
 .apply_se_adjustments_reg <- function(results, m, model, model_simulation) {
   if (model$model_call == "feols") {
@@ -761,14 +606,6 @@ apply_se_adjustments_feols <- function(results, model, model_simulation) {
     prepare_model_args    = .prepare_model_args_reg,
     extract_results       = .extract_results_reg,
     apply_se_adjustments  = .apply_se_adjustments_reg
-  ),
-  causalAR = list(
-    get_outcome           = .get_outcome_formula,
-    prepare_premodel      = .prepare_premodel_causal_ar,
-    recode_treatment_date = .recode_trt_date_causal_ar,
-    prepare_model_args    = .prepare_model_args_causal_ar,
-    extract_results       = .extract_results_causal_ar,
-    apply_se_adjustments  = .apply_se_adjustments_causal_ar
   ),
   multisynth = list(
     get_outcome           = .get_outcome_formula,
