@@ -171,6 +171,17 @@ test_that("optic_model fails with incompatible type and call combinations", {
   expect_error(
     optic_model(
       name = "test",
+      type = "causalAR",
+      call = "lm",
+      formula = outcome ~ treatment,
+      se_adjust = "none"
+    ),
+    "not compatible"
+  )
+
+  expect_error(
+    optic_model(
+      name = "test",
       type = "multisynth",
       call = "lm",
       formula = outcome ~ treatment,

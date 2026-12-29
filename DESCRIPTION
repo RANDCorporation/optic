@@ -40,12 +40,17 @@ Imports:
     tidyr,
     utils
 Suggests:
+    causalAR,
     fixest,
     future,
     ggplot2,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
+Remotes:
+    RANDCorporation/causalAR
+Config/Needs/integration:
+    causalAR
 VignetteBuilder: 
     knitr
 Config/testthat/edition: 3
