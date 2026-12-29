@@ -53,8 +53,6 @@ follows the same steps:
     - Two-way fixed effects (TWFE) regression via `lm` or `feols`
     - Augmented synthetic control (ASCM) via the `augsynth` package
     - Callaway and Sant’Anna (CSA) group-time ATT via the `did` package
-    - Causal autoregressive (Causal AR) models via the `causalAR`
-      package
 
 4.  **Simulate repeated datasets.** For each combination of design
     parameters (number of treated units, effect size, model), optic
@@ -75,7 +73,7 @@ This workflow lets users align power calculations with the substantive
 features of their policy setting, including how quickly a policy is
 expected to affect outcomes.
 
-## Worked Example: comparing power for ASCM, CSA, TWFE, and Causal AR
+## Worked Example: comparing power for ASCM, CSA, and TWFE
 
 We illustrate the workflow above using the `overdoses` dataset shipped
 with optic, which contains state-year panel data on drug overdose crude
@@ -118,17 +116,11 @@ cat("Years:", paste(range(sim_data$year), collapse = "-"), "\n")
 
 ### Define models
 
-We specify four models that represent distinct analytic traditions in
-policy evaluation using the `optic_model` function. Here we study four
-models:
+We specify three models that represent distinct analytic traditions in
+policy evaluation using the `optic_model` function:
 
 - **TWFE**: Two-way fixed effects regression with unit and time fixed
   effects, cluster-robust standard errors at the state level.
-- **Causal AR**: Causal autoregressive model via the `causalAR` package,
-  which removes the bias inherent in standard autoregressive panel
-  models by using Nickell-bias-corrected estimates. We include an
-  unemployment rate covariate and use 2 lags for cumulative effect
-  estimation, with cluster-robust standard errors.
 - **ASCM**: Augmented synthetic control, which reweights untreated units
   to match pre-treatment trends.
 - **CSA**: Callaway and Sant’Anna’s group-time ATT estimator, designed
@@ -138,7 +130,6 @@ models:
 
 library(augsynth)
 library(did)
-library(causalAR)
 
 twfe <- optic_model(
   name = "TWFE",
@@ -171,15 +162,6 @@ ascm <- optic_model(
   time = as.name("year"),
   lambda = 1e-6
 )
-
-causal_ar <- optic_model(
-  name = "Causal AR",
-  type = "causalAR",
-  call = "causalAR",
-  formula = crude.rate ~ treatment_level + unemploymentrate,
-  se_adjust = "cluster-unit",
-  lags = 2
-)
 ```
 
 ### Configure and run simulations
@@ -206,7 +188,7 @@ n_treated <- c(5, 10, 20, 30)
 
 sim <- optic_simulation(
   x = sim_data,
-  models = list(twfe, causal_ar, ascm, csa),
+  models = list(twfe, ascm, csa),
   iters = 100,
   method = "no_confounding",
   unit_var = "state",
@@ -224,7 +206,7 @@ plan(multisession, workers = 6)
 
 results <- dispatch_simulations(
   sim, use_future = TRUE, seed = 47201, verbose = 0,
-  future.packages = c("optic", "causalAR", "augsynth", "did", "dplyr")
+  future.packages = c("optic", "augsynth", "did", "dplyr")
 )
 
 plan(sequential)
@@ -242,9 +224,9 @@ across iterations), `rmse`, `coverage`, `rejection_rate`, and
 `type_s_error`. We use these downstream both for power and for the
 additional metrics shown in the final section.
 
-For TWFE and Causal AR, which produce both unadjusted and cluster-robust
-results, we keep only the cluster-robust rows. ASCM and CSA report a
-single SE adjustment (“none”), which is their default inference.
+For TWFE, which produces both unadjusted and cluster-robust results, we
+keep only the cluster-robust rows. ASCM and CSA report a single SE
+adjustment (“none”), which is their default inference.
 
 ``` r
 
@@ -252,7 +234,7 @@ available_models <- unique(results$model_name)
 
 results_filtered <- results %>%
   filter(
-    (model_name %in% c("TWFE", "Causal AR") &
+    (model_name == "TWFE" &
       se_adjustment == "cluster-unit") |
     # Here "none" means the default standard error provided by each method.
     (model_name %in% c("ASCM", "CSA") & se_adjustment == "none")
@@ -291,10 +273,10 @@ marks the conventional 80% power threshold.
 ``` r
 
 all_colors <- c(
-  "TWFE" = "#2166AC", "Causal AR" = "#B2182B",
+  "TWFE" = "#2166AC",
   "ASCM" = "#1B7837", "CSA" = "#762A83"
 )
-all_shapes <- c("TWFE" = 16, "Causal AR" = 17, "ASCM" = 15, "CSA" = 18)
+all_shapes <- c("TWFE" = 16, "ASCM" = 15, "CSA" = 18)
 model_colors <- all_colors[names(all_colors) %in% available_models]
 model_shapes <- all_shapes[names(all_shapes) %in% available_models]
 
@@ -344,7 +326,6 @@ summary_df %>%
 |:-----------|------:|------:|------:|------:|
 | ASCM       | 0.000 | 0.000 | 0.001 | 0.004 |
 | CSA        | 0.127 | 0.067 | 0.046 | 0.042 |
-| Causal AR  | 0.148 | 0.081 | 0.055 | 0.050 |
 | TWFE       | 0.126 | 0.073 | 0.046 | 0.039 |
 
 Type I error rate by model and N treated {.table}

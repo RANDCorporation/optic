@@ -58,8 +58,7 @@ Statistics. Multiple Cause of Death 1999-2019 on CDC WONDER Online
 Database, released in 2020. Data are from the Multiple Cause of Death
 Files, 1999-2019, as compiled from data provided by the 57 vital
 statistics jurisdictions through the Vital Statistics Cooperative
-Program. Accessed at
-[http://wonder.cdc.gov/mcd-icd10.html](http://wonder.cdc.gov/mcd-icd10.md).
+Program. Accessed at <https://wonder.cdc.gov/mcd-icd10.html>.
 
 Centers for Disease Control and Prevention, IQVIA Xponent 2006–2019.
 U.S. Opioid Dispensing Rate Maps. Accessed at
