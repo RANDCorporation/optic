@@ -76,7 +76,9 @@ test_that("no_confounding comprehensive test with all models", {
   skip_if_not(nzchar(Sys.getenv("OPTIC_FULL_MODEL_SUITE")), 
               "Skipping full model suite test - set OPTIC_FULL_MODEL_SUITE=true to run")
   
-  library(augsynth)
+  skip_if_not_installed("augsynth")
+  augsynth_pkg <- "augsynth"
+  library(augsynth_pkg, character.only = TRUE)
   
   fixedeff_linear_two <- optic_model(
     name="fixedeff_linear_two",

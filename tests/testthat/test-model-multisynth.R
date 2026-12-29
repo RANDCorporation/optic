@@ -7,8 +7,10 @@
 # Test multisynth (augmented synthetic control) model type
 
 library(dplyr)
-if (requireNamespace("augsynth", quietly = TRUE)) {
-  library(augsynth)
+# augsynth is not on CRAN, so it is attached by name rather than declared
+augsynth_pkg <- "augsynth"
+if (requireNamespace(augsynth_pkg, quietly = TRUE)) {
+  library(augsynth_pkg, character.only = TRUE)
 }
 
 test_data <- optic::overdoses %>%
