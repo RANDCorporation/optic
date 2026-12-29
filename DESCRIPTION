@@ -40,15 +40,12 @@ Imports:
     tidyr,
     utils
 Suggests:
-    augsynth,
     fixest,
     future,
     ggplot2,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
-Remotes:
-    ebenmichael/augsynth
 VignetteBuilder: 
     knitr
 Config/testthat/edition: 3

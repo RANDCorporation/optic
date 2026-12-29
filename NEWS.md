@@ -6,7 +6,7 @@
 
 ## Internal changes
 
-* Support for `type = "causalAR"` models is removed until causalAR is on CRAN, so optic no longer suggests causalAR or lists it in `Remotes`. The power analysis vignette now compares TWFE, ASCM and CSA. The causalAR integration lives on the [`causal-ar`](https://github.com/RANDCorporation/optic/tree/causal-ar) branch ([#50](https://github.com/RANDCorporation/optic/pull/50)).
+* Support for `type = "causalAR"` models is removed until causalAR is on CRAN, so optic no longer suggests causalAR or lists it in `Remotes`. augsynth is dropped from `Suggests` and `Remotes` too, since it is not on CRAN; as in optic 1.0.1, multisynth models still work when the user installs augsynth from GitHub. The power analysis vignette now compares TWFE, ASCM and CSA. The causalAR integration lives on the [`causal-ar`](https://github.com/RANDCorporation/optic/tree/causal-ar) branch ([#50](https://github.com/RANDCorporation/optic/pull/50)).
 
 # [optic 1.2.8](https://github.com/RANDCorporation/optic/releases/tag/v1.2.8)
 

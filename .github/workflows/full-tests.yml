@@ -33,7 +33,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::devtools, any::testthat, any::covr
+          extra-packages: any::devtools, any::testthat, any::covr, github::ebenmichael/augsynth
           needs: check
 
       - name: Run full test suite (including dispatch simulations)
