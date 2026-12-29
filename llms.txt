@@ -161,7 +161,7 @@ RAND Corporation. n.d.a. “Beth Ann Griffin.” Accessed June 20, 2023.
 
 ———. n.d.c. “RAND-USC Schaeffer Opioid Policy Tools and Information
 Center (OPTIC).” Accessed June 20, 2023.
-<https://www.rand.org/health-care/centers/optic.html>.
+<https://www.rand.org/health/centers/optic.html>.
 
 rdrr.io. n.d. “Install.packages: Install Packages from Repositories or
 Local Files.” Accessed June 20, 2023.
