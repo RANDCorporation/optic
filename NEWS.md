@@ -2,7 +2,7 @@
 
 ## Bug fixes
 
-* Fixed the moved RAND OPTIC center URL in the README and the `optic_refs.json` bibliography, which CRAN's incoming URL check would flag as `Moved Permanently` (#PRNUM).
+* Fixed the moved RAND OPTIC center URL in the README and the `optic_refs.json` bibliography, which CRAN's incoming URL check would flag as `Moved Permanently` ([#51](https://github.com/RANDCorporation/optic/pull/51)).
 * Removed the import of `purrr::cross()`, which is defunct in the next purrr release (@hadley, [#49](https://github.com/RANDCorporation/optic/pull/49)). CRAN's optic 1.0.1 still calls `cross()`, so its examples, tests and vignettes fail on most check flavors; this release fixes that.
 
 ## Internal changes
