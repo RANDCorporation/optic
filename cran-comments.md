@@ -1,34 +1,24 @@
-## Release Summary
+## Submission summary
 
-This is a minor release of optic (version 1.1.0). This version includes:
+This release fixes the ERRORs on the CRAN check page (examples, tests and
+vignette re-building), which come from `purrr::cross()` being defunct in
+purrr 1.3.0. optic no longer uses `cross()`.
 
-* Major refactoring of dispatch_simulations() function with improved documentation
-* Enhanced validation system for model specifications
-* Multiple bug fixes
-* Improved vignettes and documentation
-* Removed augsynth from dependencies (moved to Suggests) to address installation issues
+It also fixes the URL NOTE raised on our previous submission (1.1.3): the
+CDC WONDER link in `man/overdoses.Rd` now uses https. All URLs pass
+`urlchecker::url_check()`.
 
 ## Test environments
 
-* Local: macOS (Darwin 23.6.0), R 4.4.0
-* GitHub Actions:
-  - macOS-latest (R release)
-  - windows-latest (R release)
-  - ubuntu-latest (R release, oldrel-1)
-* win-builder: (will be tested prior to submission)
+* local: macOS 15 (aarch64), R 4.6.1
+* GitHub Actions: ubuntu-latest (R release, oldrel-1), windows-latest
+  (R release), macos-latest (R release)
+* win-builder: R-devel
 
 ## R CMD check results
 
-There were no ERRORs or WARNINGs.
+0 errors | 0 warnings | 0 notes
 
-There may be 1 NOTE:
+## Reverse dependencies
 
-* checking for detritus in the temp directory ... NOTE
-  Found the following files/directories:
-    'lastMiKTeXException'
-
-As noted in [R-hub issue #503](https://github.com/r-hub/rhub/issues/503), this could be due to a bug/crash in MiKTeX and can be ignored.
-
-## Downstream dependencies
-
-There are currently no downstream dependencies for this package.
+There are no reverse dependencies on CRAN.
