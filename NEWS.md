@@ -1,3 +1,9 @@
+# optic (development version)
+
+## New features
+
+* `optic_model()` again supports causal autoregressive models via `type = "causalAR"` and `call = "causalAR"`, using the causalAR package. Support was removed in 1.3.2 while causalAR was not on CRAN. The power analysis vignette compares Causal AR alongside TWFE, ASCM and CSA ([#53](https://github.com/RANDCorporation/optic/pull/53)).
+
 # [optic 1.3.2](https://github.com/RANDCorporation/optic/releases/tag/v1.3.2)
 
 ## Bug fixes
