@@ -43,13 +43,13 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="optic-development-version">optic (development version)<a class="anchor" aria-label="anchor" href="#optic-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.3.2" id="optic-132"><a href="https://github.com/RANDCorporation/optic/releases/tag/v1.3.2" class="external-link">optic 1.3.2</a><a class="anchor" aria-label="anchor" href="#optic-132"></a></h2>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>Removed the import of <code><a href="https://purrr.tidyverse.org/reference/cross.html" class="external-link">purrr::cross()</a></code>, which is defunct in the next purrr release (<a href="https://github.com/hadley" class="external-link">@hadley</a>, <a href="https://github.com/RANDCorporation/optic/pull/49" class="external-link">#49</a>). CRAN’s optic 1.0.1 still calls <code>cross()</code>, so its examples, tests and vignettes fail on most check flavors; this release fixes that.</li>
+<h3 id="bug-fixes-1-3-2">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-2"></a></h3>
+<ul><li>Removed the import of <code><a href="https://purrr.tidyverse.org/reference/cross.html" class="external-link">purrr::cross()</a></code>, which is defunct in purrr 1.3.0 (<a href="https://github.com/hadley" class="external-link">@hadley</a>, <a href="https://github.com/RANDCorporation/optic/pull/49" class="external-link">#49</a>). CRAN’s optic 1.0.1 still calls <code>cross()</code>, so its examples, tests and vignettes fail on most check flavors; this release fixes that.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="internal-changes-development-version">Internal changes<a class="anchor" aria-label="anchor" href="#internal-changes-development-version"></a></h3>
+<h3 id="internal-changes-1-3-2">Internal changes<a class="anchor" aria-label="anchor" href="#internal-changes-1-3-2"></a></h3>
 <ul><li>Support for <code>type = "causalAR"</code> models is removed until causalAR is on CRAN, so optic no longer suggests causalAR or lists it in <code>Remotes</code>. augsynth is dropped from <code>Suggests</code> and <code>Remotes</code> too, since it is not on CRAN; as in optic 1.0.1, multisynth models still work when the user installs augsynth from GitHub. The power analysis vignette now compares TWFE, ASCM and CSA. The causalAR integration lives on the <a href="https://github.com/RANDCorporation/optic/tree/causal-ar" class="external-link"><code>causal-ar</code></a> branch (<a href="https://github.com/RANDCorporation/optic/pull/50" class="external-link">#50</a>).</li>
 </ul></div>
 </div>

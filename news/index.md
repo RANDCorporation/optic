@@ -1,13 +1,12 @@
 # Changelog
 
-## optic (development version)
+## [optic 1.3.2](https://github.com/RANDCorporation/optic/releases/tag/v1.3.2)
 
 ### Bug fixes
 
 - Removed the import of
   [`purrr::cross()`](https://purrr.tidyverse.org/reference/cross.html),
-  which is defunct in the next purrr release
-  ([@hadley](https://github.com/hadley),
+  which is defunct in purrr 1.3.0 ([@hadley](https://github.com/hadley),
   [\#49](https://github.com/RANDCorporation/optic/pull/49)). CRAN’s
   optic 1.0.1 still calls `cross()`, so its examples, tests and
   vignettes fail on most check flavors; this release fixes that.
