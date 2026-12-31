@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/.githooks/repo_rules.py\" ] && git -C \"$d\" config core.hooksPath .githooks || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.githooks/repo_rules.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" claude-pretool"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -19,3 +19,4 @@ dev
 ^\.claude$
 ^\.vscode$
 dev/*
+^\.githooks$
