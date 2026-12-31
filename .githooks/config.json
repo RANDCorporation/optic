@@ -1,0 +1,1 @@
+{"tracker": "github", "binary_allowed": ["data", "data-raw", "inst", "man/figures", "vignettes", "tests", "pkgdown", "docs"]}

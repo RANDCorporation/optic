@@ -1,0 +1,6 @@
+#!/bin/sh
+d=$(dirname "$0")
+input=$(cat)
+printf %s\\n "$input" | python3 "$d/repo_rules.py" pre-push "$@" || exit 1
+command -v git-lfs >/dev/null 2>&1 || { echo "git-lfs not found; install it (brew install git-lfs)" >&2; exit 2; }
+printf %s\\n "$input" | git lfs pre-push "$@"
